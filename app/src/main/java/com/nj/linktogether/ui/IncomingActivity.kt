@@ -10,23 +10,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nj.linktogether.core.Notif
 import com.nj.linktogether.core.Relay
 import com.nj.linktogether.core.Session
@@ -70,34 +53,7 @@ class IncomingActivity : ComponentActivity() {
         val options = Session.choices(inc.code)
 
         setContent {
-            LtTheme {
-                Centered {
-                    Spacer(Modifier.height(32.dp))
-                    Label("طلب اتصال")
-                    Text(inc.peerName, fontFamily = SerifDisplay, fontWeight = FontWeight.Bold, fontSize = 30.sp)
-                    Text("يريد التحكم بهذا الجهاز", color = C.muted)
-                    Spacer(Modifier.height(28.dp))
-                    Panel(Modifier.fillMaxWidth(), color = C.card2) {
-                        Text("اختر الرمز الظاهر الآن على ${inc.peerName}", fontWeight = FontWeight.Bold)
-                        Text("اختيار رمز خاطئ يلغي الطلب فوراً", color = C.muted, fontSize = 12.sp)
-                        Spacer(Modifier.height(16.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            options.forEach { code ->
-                                Box(
-                                    Modifier.fillMaxWidth()
-                                        .background(C.card, RoundedCornerShape(22.dp))
-                                        .border(1.dp, C.line, RoundedCornerShape(22.dp))
-                                        .clickable { pick(code) }
-                                        .padding(vertical = 14.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) { BigCode(Session.pretty(code), color = C.text) }
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(20.dp))
-                    Pill("رفض", { reject("user"); finish() }, bg = C.red)
-                }
-            }
+            LtTheme { IncomingScreen(inc.peerName, options, onPick = { pick(it) }, onReject = { reject("user"); finish() }) }
         }
     }
 

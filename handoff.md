@@ -4,7 +4,7 @@ Asked for: (1) screen wakes + notification on connect request, (2) all tap/gestu
 (3) design from the Dribbble "Ai Business Insights" reference, (4) secure pairing via a matching code.
 
 ## current state
-- v1.0.1 built green on GitHub Actions, signed APK published:
+- v1.0.2 (12.6 MB: arm64-only + R8, WebRTC kept via proguard-rules.pro) built green, signed APK published:
   https://github.com/aldbbagh-Extintion/LinkTogether/releases (private repo).
 - Not tested on a device. Design is a dark dashboard style approximated from memory of the
   Dribbble shot (Dribbble blocks bots) — not compared against the shot.

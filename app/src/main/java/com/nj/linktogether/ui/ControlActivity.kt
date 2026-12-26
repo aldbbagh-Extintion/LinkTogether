@@ -78,14 +78,6 @@ import org.webrtc.VideoTrack
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-sealed interface Phase {
-    data object Calling : Phase
-    data class Code(val code: String) : Phase
-    data object Connecting : Phase
-    data object Live : Phase
-    data class Ended(val msg: String) : Phase
-}
-
 /** Controller side: sends the request, shows the matching code, renders the remote screen, captures gestures. */
 class ControlActivity : ComponentActivity() {
     private val phase = mutableStateOf<Phase>(Phase.Calling)
@@ -243,92 +235,26 @@ class ControlActivity : ComponentActivity() {
 
     @Composable
     private fun Screen() {
-        when (val p = phase.value) {
-            Phase.Calling -> Waiting("جارٍ الاتصال بـ ${pair.peerName}…", "ستضيء شاشة الجهاز الآخر ويظهر عليه إشعار")
-            is Phase.Code -> Centered {
-                Spacer(Modifier.height(40.dp))
-                Label("رمز المطابقة")
-                Spacer(Modifier.height(8.dp))
-                Panel(Modifier.fillMaxWidth(), color = C.card2) {
-                    Text(Session.pretty(p.code), fontFamily = SerifDisplay, fontWeight = FontWeight.Bold, fontSize = 56.sp, color = C.lime, letterSpacing = 6.sp)
-                    Spacer(Modifier.height(12.dp))
-                    Text("على ${pair.peerName} اختر هذا الرمز نفسه من بين الرموز الظاهرة، ثم اسمح بمشاركة الشاشة كاملة.", color = C.muted)
-                }
-                Spacer(Modifier.height(20.dp))
-                Pill("إلغاء", { finish() }, bg = C.red)
-            }
-            Phase.Connecting -> Waiting("تمت الموافقة", "جارٍ فتح قناة الفيديو والتحكم…")
-            Phase.Live -> Live()
-            is Phase.Ended -> Centered {
-                Spacer(Modifier.height(40.dp))
-                Text("انتهت المحاولة", fontFamily = SerifDisplay, fontWeight = FontWeight.Bold, fontSize = 28.sp)
-                Spacer(Modifier.height(12.dp))
-                Panel(Modifier.fillMaxWidth()) { Text(p.msg) }
-                Spacer(Modifier.height(20.dp))
-                Pill("رجوع", { finish() }, bg = C.violet)
-            }
+        val p = phase.value
+        if (p != Phase.Live) {
+            ControlStatusScreen(p, pair.peerName) { finish() }
+            return
         }
-    }
-
-    @Composable
-    private fun Waiting(title: String, sub: String) = Centered {
-        Spacer(Modifier.height(80.dp))
-        CircularProgressIndicator(color = C.lime)
-        Spacer(Modifier.height(24.dp))
-        Text(title, fontFamily = SerifDisplay, fontWeight = FontWeight.Bold, fontSize = 26.sp)
-        Text(sub, color = C.muted)
-        Spacer(Modifier.height(32.dp))
-        Pill("إلغاء", { finish() }, bg = C.red)
-    }
-
-    @Composable
-    private fun Live() {
-        Column(Modifier.fillMaxSize().background(Color.Black)) {
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                AndroidView(
-                    factory = { ctx ->
-                        SurfaceViewRenderer(ctx).also { r ->
-                            r.init(Rtc.egl.eglBaseContext, null)
-                            r.setScalingType(RendererCommon.ScalingType.SCALE_ASPECT_FIT)
-                            r.setEnableHardwareScaler(true)
-                            renderer = r
-                            track?.addSink(r)
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                )
-                Box(Modifier.fillMaxSize().remoteGestures(remote.value) { sendCtl(JSONObject().put("t", "g").put("s", it)) })
-                warn.value?.let {
-                    Text(
-                        it, color = Color.Black, fontSize = 13.sp,
-                        modifier = Modifier.align(Alignment.TopCenter).padding(12.dp)
-                            .background(C.lime, RoundedCornerShape(16.dp)).padding(12.dp),
-                    )
-                }
-            }
-            Row(
-                Modifier.fillMaxWidth().background(C.card).navigationBarsPadding().padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Key(Icons.AutoMirrored.Filled.ArrowBack, "رجوع") { key("back") }
-                Key(Icons.Filled.Home, "الرئيسية") { key("home") }
-                Key(Icons.AutoMirrored.Filled.List, "التطبيقات") { key("recents") }
-                Key(Icons.Filled.Notifications, "الإشعارات") { key("notif") }
-                Key(Icons.Filled.Lock, "قفل") { key("lock") }
-                Spacer(Modifier.width(4.dp))
-                IconButton(onClick = { finish() }, modifier = Modifier.size(48.dp).background(C.red, RoundedCornerShape(24.dp))) {
-                    Icon(Icons.Filled.Close, "إنهاء", tint = Color.Black)
-                }
-            }
+        LiveScreen(warn.value, onKey = { a -> sendCtl(JSONObject().put("t", "k").put("a", a)) }, onEnd = { finish() }) {
+            AndroidView(
+                factory = { ctx ->
+                    SurfaceViewRenderer(ctx).also { r ->
+                        r.init(Rtc.egl.eglBaseContext, null)
+                        r.setScalingType(RendererCommon.ScalingType.SCALE_ASPECT_FIT)
+                        r.setEnableHardwareScaler(true)
+                        renderer = r
+                        track?.addSink(r)
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+            Box(Modifier.fillMaxSize().remoteGestures(remote.value) { sendCtl(JSONObject().put("t", "g").put("s", it)) })
         }
-    }
-
-    private fun key(a: String) = sendCtl(JSONObject().put("t", "k").put("a", a))
-
-    @Composable
-    private fun Key(icon: ImageVector, label: String, onClick: () -> Unit) {
-        IconButton(onClick = onClick) { Icon(icon, label, tint = C.text) }
     }
 }
 
