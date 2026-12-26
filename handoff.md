@@ -20,6 +20,10 @@ none
 ## failed attempts
 - keytool not on PATH (Java 8 JRE only) → key made with Git Bash OpenSSL (needs MSYS_NO_PATHCONV=1 for -subj).
 
+- v1.0.5: screens moved to stateless ui/Screens.kt; Paparazzi (.github/workflows/screenshots.yml) renders
+  11 screens and commits them to docs/screenshots; README is an illustrated Arabic guide.
+  Codes render LTR (RTL was reversing digit groups — found from the screenshots).
+
 ## next step
 Owner installs APK on both phones, grants the 4 permissions, pairs, tests "تحكّم الآن".
 Likely follow-ups: TURN server if the two mobile networks can't connect directly; compare UI to Dribbble screenshots.
