@@ -104,7 +104,8 @@ fun Label(text: String) = Text(text, color = C.muted, fontSize = 13.sp)
 
 @Composable
 fun BigCode(text: String, color: Color = C.lime) =
-    Text(text, color = color, fontFamily = SerifDisplay, fontWeight = FontWeight.Bold, fontSize = 44.sp, letterSpacing = 4.sp)
+    Text(text, color = color, fontFamily = SerifDisplay, fontWeight = FontWeight.Bold, fontSize = 44.sp, letterSpacing = 4.sp,
+        style = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr))
 
 @Composable
 fun Centered(content: @Composable ColumnScope.() -> Unit) {

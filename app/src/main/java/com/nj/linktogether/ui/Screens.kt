@@ -295,7 +295,8 @@ fun ControlStatusScreen(phase: Phase, peerName: String, onCancel: () -> Unit) {
             Label("رمز المطابقة")
             Spacer(Modifier.height(8.dp))
             Panel(Modifier.fillMaxWidth(), color = C.card2) {
-                Text(Session.pretty(phase.code), fontFamily = SerifDisplay, fontWeight = FontWeight.Bold, fontSize = 56.sp, color = C.lime, letterSpacing = 6.sp)
+                Text(Session.pretty(phase.code), fontFamily = SerifDisplay, fontWeight = FontWeight.Bold, fontSize = 56.sp, color = C.lime, letterSpacing = 6.sp,
+                    style = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr))
                 Spacer(Modifier.height(12.dp))
                 Text("على $peerName اختر هذا الرمز نفسه من بين الرموز الظاهرة، ثم اسمح بمشاركة الشاشة كاملة.", color = C.muted)
             }
