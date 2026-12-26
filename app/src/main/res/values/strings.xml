@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LinkTogether</string>
+    <string name="a11y_desc">يتيح لجهازك المقترن تنفيذ النقر والسحب والتمرير على هذا الجهاز، فقط أثناء جلسة وافقت عليها بمطابقة الرمز. لا يقرأ التطبيق محتوى الشاشة عبر هذه الخدمة.</string>
+</resources>

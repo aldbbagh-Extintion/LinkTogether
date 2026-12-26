@@ -1,0 +1,45 @@
+name: build-apk
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Restore signing key
+        env:
+          LT_KEYSTORE_B64: ${{ secrets.LT_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$LT_KEYSTORE_B64" ]; then
+            echo "$LT_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/lt.p12"
+            echo "LT_KEYSTORE=$RUNNER_TEMP/lt.p12" >> "$GITHUB_ENV"
+          fi
+      - name: Build
+        env:
+          LT_KS_PASS: ${{ secrets.LT_KS_PASS }}
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk "LinkTogether-1.0.${GITHUB_RUN_NUMBER}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LinkTogether-apk
+          path: LinkTogether-*.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${GITHUB_RUN_NUMBER}" "LinkTogether-1.0.${GITHUB_RUN_NUMBER}.apk" \
+            --title "LinkTogether 1.0.${GITHUB_RUN_NUMBER}" --notes "Built from ${GITHUB_SHA}" --latest
